@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juanki Studio ⚡</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --accent: #6c63ff;
+  --accent2: #ff6584;
+  --accent3: #43e97b;
+  --accent4: #f7971e;
+  --bg: #f0f4ff;
+  --panel: #ffffff;
+  --border: #e0e8ff;
+  --text: #2d3561;
+  --muted: #8892b0;
+  --radius: 16px;
+  --font: 'Nunito', sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── PANTALLA DE API KEY ── */
+#setup-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  gap: 20px;
+  padding: 24px;
+}
+
+#setup-screen .card {
+  background: white;
+  border-radius: 24px;
+  border: 2px solid var(--border);
+  padding: 36px 40px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 8px 40px rgba(108,99,255,0.1);
+}
+
+#setup-screen .emoji { font-size: 64px; margin-bottom: 12px; }
+#setup-screen h1 { font-size: 28px; font-weight: 900; color: var(--accent); margin-bottom: 6px; }
+#setup-screen p { font-size: 14px; color: var(--muted); margin-bottom: 24px; line-height: 1.5; }
+
+#setup-screen input {
+  width: 100%;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  outline: none;
+  margin-bottom: 12px;
+  background: #f8f9ff;
+  letter-spacing: 0.5px;
+}
+
+#setup-screen input:focus { border-color: var(--accent); background: white; }
+
+#setup-screen button {
+  width: 100%;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 13px;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+#setup-screen button:hover { background: #5a52e0; }
+#setup-screen button:active { transform: scale(0.98); }
+
+.hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.hint a { color: var(--accent); text-decoration: none; }
+
+/* ── APP PRINCIPAL ── */
+#main-app {
+  display: none;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* topbar */
+#topbar {
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  height: 52px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.logo { font-size: 20px; font-weight: 900; color: white; }
+.logo span { color: #ffd700; }
+
+.status {
+  font-size: 11px;
+  color: rgba(255,255,255,0.75);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #43e97b;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.topbar-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+.tab-btn {
+  background: rgba(255,255,255,0.15);
+  border: none;
+  color: white;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.tab-btn:hover, .tab-btn.active { background: rgba(255,255,255,0.3); }
+
+.logout-btn {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.7);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+/* body */
+#body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* chat */
+#chat-panel {
+  background: #fafbff;
+  display: flex;
+  flex-direction: column;
+  border-right: 2px solid var(--border);
+  overflow: hidden;
+}
+
+#chat-header {
+  padding: 12px 16px;
+  border-bottom: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.chat-name { font-size: 13px; font-weight: 700; color: var(--text); }
+.chat-sub { font-size: 10px; color: var(--muted); }
+
+#messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.msg { display: flex; gap: 8px; align-items: flex-end; animation: slideIn 0.2s ease; }
+.msg.user { flex-direction: row-reverse; }
+
+@keyframes slideIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+.bubble {
+  max-width: 80%;
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.msg.ai .bubble {
+  background: white;
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.msg.user .bubble {
+  background: var(--accent);
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.mini-av {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.msg.ai .mini-av { background: linear-gradient(135deg,var(--accent),var(--accent2)); }
+.msg.user .mini-av { background: var(--accent4); }
+
+#suggestions {
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  background: white;
+  flex-shrink: 0;
+}
+
+.sug {
+  background: #f0f0ff;
+  color: var(--accent);
+  border: 1.5px solid #dde0ff;
+  border-radius: 20px;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.sug:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+#input-area {
+  padding: 10px 12px;
+  background: white;
+  border-top: 1.5px solid var(--border);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+#user-input {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 9px 16px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  outline: none;
+  background: #f8f9ff;
+  transition: border-color 0.15s;
+}
+
+#user-input:focus { border-color: var(--accent); background: white; }
+#user-input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+#send-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.1s, background 0.15s;
+  flex-shrink: 0;
+}
+
+#send-btn:hover:not(:disabled) { background: #5a52e0; transform: scale(1.05); }
+#send-btn:active:not(:disabled) { transform: scale(0.95); }
+#send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+#send-btn svg { width: 16px; height: 16px; fill: white; }
+
+/* preview */
+#preview-panel {
+  background: white;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#preview-header {
+  padding: 10px 14px;
+  border-bottom: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  flex-shrink: 0;
+}
+
+#preview-title { font-size: 12px; font-weight: 700; color: var(--text); flex: 1; }
+
+.prev-btn {
+  background: none;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.prev-btn:hover { border-color: var(--accent); color: var(--accent); }
+.prev-btn.run { background: var(--accent3); border-color: var(--accent3); color: white; }
+.prev-btn.download { background: var(--accent4); border-color: var(--accent4); color: white; }
+.prev-btn.copy { background: #f0f0ff; border-color: var(--accent); color: var(--accent); }
+
+#preview-wrap {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#preview-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+  flex: 1;
+}
+
+#code-view {
+  display: none;
+  flex: 1;
+  overflow: auto;
+  padding: 14px;
+  background: #1e1e2e;
+  flex-direction: column;
+}
+
+#code-view pre {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #cdd6f4;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+#loading-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.92);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 10;
+}
+
+#loading-overlay.show { display: flex; }
+
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-text { font-size: 14px; font-weight: 700; color: var(--accent); }
+
+.typing-indicator {
+  display: flex; gap: 4px;
+  padding: 9px 13px;
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  border-bottom-left-radius: 4px;
+  width: fit-content;
+}
+
+.typing-indicator span {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: bounce 1s infinite;
+}
+
+.typing-indicator span:nth-child(2) { animation-delay: 0.15s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+/* ── RESPONSIVE MÓVIL ── */
+@media (max-width: 700px) {
+  body { overflow: auto; }
+
+  #main-app { height: auto; min-height: 100vh; overflow: auto; }
+
+  #body {
+    grid-template-columns: 1fr;
+    grid-template-rows: 60vh 60vh;
+    overflow: auto;
+  }
+
+  #chat-panel { border-right: none; border-bottom: 2px solid var(--border); }
+
+  .logo { font-size: 16px; }
+  .topbar-right { gap: 4px; }
+  .tab-btn { font-size: 11px; padding: 4px 10px; }
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- PANTALLA DE API KEY -->
+<div id="setup-screen">
+  <div class="card">
+    <div class="emoji">⚡</div>
+    <h1>Juanki Studio</h1>
+    <p>Para empezar, necesitas tu clave de Anthropic.<br>¡Solo hay que ponerla una vez!</p>
+    <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." onkeydown="if(event.key==='Enter')startApp()" />
+    <button onclick="startApp()">¡Entrar al estudio! 🚀</button>
+    <div class="hint">
+      Consigue tu clave en <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a><br>
+      La clave se guarda solo en tu navegador, nadie más la ve.
+    </div>
+  </div>
+</div>
+
+<!-- APP PRINCIPAL -->
+<div id="main-app">
+  <div id="topbar">
+    <div class="logo">Juanki <span>Studio</span> ⚡</div>
+    <div class="status"><div class="dot"></div> IA conectada</div>
+    <div class="topbar-right">
+      <button class="tab-btn active" id="tab-preview" onclick="switchTab('preview')">Vista previa</button>
+      <button class="tab-btn" id="tab-code" onclick="switchTab('code')">Código</button>
+      <button class="logout-btn" onclick="logout()">Salir</button>
+    </div>
+  </div>
+
+  <div id="body">
+    <div id="chat-panel">
+      <div id="chat-header">
+        <div class="avatar">🤖</div>
+        <div>
+          <div class="chat-name">Asistente de Juanki</div>
+          <div class="chat-sub">Listo para crear cosas chulas</div>
+        </div>
+      </div>
+
+      <div id="messages">
+        <div class="msg ai">
+          <div class="mini-av">🤖</div>
+          <div class="bubble">¡Hola Juanki! 👋 Soy tu asistente. ¡Dime qué quieres crear hoy!</div>
+        </div>
+        <div class="msg ai">
+          <div class="mini-av">🤖</div>
+          <div class="bubble">Puedo hacer juegos, calculadoras, dibujos, contadores... ¡lo que quieras! 🚀</div>
+        </div>
+      </div>
+
+      <div id="suggestions">
+        <button class="sug" onclick="useSug('Haz una calculadora con botones de colores')">🔢 Calculadora</button>
+        <button class="sug" onclick="useSug('Crea un juego de adivinanza de números')">🎮 Juego</button>
+        <button class="sug" onclick="useSug('Haz un dibujador donde pueda pintar con el ratón')">🎨 Dibujador</button>
+        <button class="sug" onclick="useSug('Crea un reloj bonito y de colores')">⏰ Reloj</button>
+        <button class="sug" onclick="useSug('Haz una app para contar puntos')">⭐ Puntos</button>
+        <button class="sug" onclick="useSug('Crea un piano de colores que suene')">🎹 Piano</button>
+      </div>
+
+      <div id="input-area">
+        <input id="user-input" placeholder="¿Qué quieres crear hoy?" onkeydown="if(event.key==='Enter' && !this.disabled)sendMessage()" />
+        <button id="send-btn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="preview-panel">
+      <div id="preview-header">
+        <div id="preview-title">🖥️ Vista en directo</div>
+        <button class="prev-btn copy" id="copy-btn" onclick="copyCode()" style="display:none">📋 Copiar</button>
+        <button class="prev-btn download" id="download-btn" onclick="downloadHTML()" style="display:none">💾 Guardar</button>
+        <button class="prev-btn" onclick="refreshPreview()">↺ Recargar</button>
+        <button class="prev-btn run" onclick="refreshPreview()">▶ Ejecutar</button>
+      </div>
+
+      <div id="preview-wrap">
+        <iframe id="preview-iframe" sandbox="allow-scripts allow-same-origin"></iframe>
+        <div id="loading-overlay">
+          <div class="spinner"></div>
+          <div class="loading-text">Creando tu app... ✨</div>
+        </div>
+      </div>
+
+      <div id="code-view">
+        <pre id="code-content">// Aquí aparecerá el código generado
+// ¡Pide algo en el chat para empezar!</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `Eres el asistente de Juanki, un niño que aprende a programar. Cuando Juanki te pide crear algo, SIEMPRE debes devolver:
+1. Un mensaje corto, amigable y animado para Juanki (1-2 frases con emojis)
+2. El código HTML completo de la app
+
+Responde SOLO en este formato JSON exacto (sin markdown, sin backticks, solo el JSON puro):
+{"message":"mensaje aquí","html":"código HTML completo aquí"}
+
+REGLAS para el HTML:
+- Todo en un solo archivo HTML completo (con <!DOCTYPE html>, <html>, <head>, <body>)
+- Diseño muy colorido, grande y divertido para niños
+- Usa emojis, colores brillantes, botones grandes
+- El código debe funcionar solo, sin dependencias externas
+- Fuente grande (mínimo 18px)
+- Si el usuario pide cambiar algo, devuelve el HTML COMPLETO actualizado
+
+Responde ÚNICAMENTE con el JSON puro, sin nada más.`;
+
+const MAX_HISTORY = 10;
+
+let currentHTML = '';
+let conversationHistory = [];
+let apiKey = '';
+let isLoading = false;
+
+function startApp() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key.startsWith('sk-')) {
+    alert('La clave debe empezar por "sk-". ¡Compruébala!');
+    return;
+  }
+  apiKey = key;
+  localStorage.setItem('juanki_key', key);
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'flex';
+  setWelcomePreview();
+}
+
+function logout() {
+  localStorage.removeItem('juanki_key');
+  location.reload();
+}
+
+function setWelcomePreview() {
+  updatePreview(`<!DOCTYPE html><html><body style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;background:#f0f4ff;flex-direction:column;gap:16px;margin:0"><div style="font-size:72px">🚀</div><div style="font-size:22px;font-weight:700;color:#6c63ff">¡Juanki Studio listo!</div><div style="font-size:15px;color:#8892b0">Escribe qué quieres crear en el chat</div></body></html>`);
+}
+
+function setInputState(disabled) {
+  const input = document.getElementById('user-input');
+  const btn = document.getElementById('send-btn');
+  input.disabled = disabled;
+  btn.disabled = disabled;
+  isLoading = disabled;
+}
+
+function addMessage(text, type) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + type;
+  div.innerHTML = type === 'ai'
+    ? `<div class="mini-av">🤖</div><div class="bubble">${text}</div>`
+    : `<div class="mini-av">👦</div><div class="bubble">${text}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg ai'; div.id = 'typing';
+  div.innerHTML = `<div class="mini-av">🤖</div><div class="typing-indicator"><span></span><span></span><span></span></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function updatePreview(html) {
+  document.getElementById('preview-iframe').srcdoc = html;
+  document.getElementById('code-content').textContent = html;
+}
+
+function refreshPreview() {
+  if (currentHTML) updatePreview(currentHTML);
+}
+
+function switchTab(tab) {
+  document.getElementById('tab-preview').classList.toggle('active', tab === 'preview');
+  document.getElementById('tab-code').classList.toggle('active', tab === 'code');
+  document.getElementById('preview-wrap').style.display = tab === 'preview' ? 'flex' : 'none';
+  document.getElementById('code-view').style.display = tab === 'code' ? 'flex' : 'none';
+}
+
+function downloadHTML() {
+  if (!currentHTML) return;
+  const blob = new Blob([currentHTML], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mi-app-juanki.html';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function copyCode() {
+  if (!currentHTML) return;
+  navigator.clipboard.writeText(currentHTML).then(() => {
+    const btn = document.getElementById('copy-btn');
+    const original = btn.textContent;
+    btn.textContent = '✅ Copiado';
+    setTimeout(() => { btn.textContent = original; }, 2000);
+  });
+}
+
+function useSug(text) {
+  if (isLoading) return;
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+
+function getErrorMessage(err, status) {
+  if (status === 401) return '🔑 Clave de API incorrecta. ¡Compruébala en la pantalla de inicio!';
+  if (status === 429) return '⏳ Demasiadas peticiones seguidas. ¡Espera un momento e inténtalo de nuevo!';
+  if (status === 529 || status === 500) return '😴 El servidor de IA está muy ocupado ahora. ¡Inténtalo en un momento!';
+  if (!navigator.onLine) return '📡 Sin conexión a internet. ¡Comprueba el WiFi!';
+  return '😅 Ha habido un error: ' + err.message;
+}
+
+async function sendMessage() {
+  if (isLoading) return;
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  addMessage(text, 'user');
+  showTyping();
+  setInputState(true);
+  document.getElementById('loading-overlay').classList.add('show');
+
+  conversationHistory.push({ role: 'user', content: text });
+
+  // Limitar historial para no superar el límite de tokens
+  if (conversationHistory.length > MAX_HISTORY) {
+    conversationHistory = conversationHistory.slice(-MAX_HISTORY);
+  }
+
+  let responseStatus = 0;
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 4096,
+        system: SYSTEM_PROMPT,
+        messages: conversationHistory
+      })
+    });
+
+    responseStatus = response.status;
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.error?.message || `HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const rawText = data.content.map(b => b.text || '').join('');
+
+    conversationHistory.push({ role: 'assistant', content: rawText });
+
+    let parsed;
+    try {
+      // Eliminar posibles bloques de markdown y espacios extra
+      const clean = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim();
+      parsed = JSON.parse(clean);
+    } catch(e) {
+      // Si no es JSON válido pero contiene HTML, usarlo directamente
+      const htmlMatch = rawText.match(/<!DOCTYPE html[\s\S]*<\/html>/i);
+      parsed = {
+        message: '¡Aquí tienes! 🎉',
+        html: htmlMatch ? htmlMatch[0] : rawText
+      };
+    }
+
+    removeTyping();
+    document.getElementById('loading-overlay').classList.remove('show');
+    setInputState(false);
+    addMessage(parsed.message || '¡Listo! 🎉', 'ai');
+
+    if (parsed.html && parsed.html.includes('<')) {
+      currentHTML = parsed.html;
+      updatePreview(currentHTML);
+      document.getElementById('download-btn').style.display = 'inline-block';
+      document.getElementById('copy-btn').style.display = 'inline-block';
+    }
+
+  } catch(err) {
+    removeTyping();
+    document.getElementById('loading-overlay').classList.remove('show');
+    setInputState(false);
+    addMessage(getErrorMessage(err, responseStatus), 'ai');
+    // Quitar el último mensaje del usuario del historial si falló
+    if (conversationHistory[conversationHistory.length - 1]?.role === 'user') {
+      conversationHistory.pop();
+    }
+  }
+
+  document.getElementById('user-input').focus();
+}
+
+// Auto-login si hay clave guardada
+window.addEventListener('load', () => {
+  const saved = localStorage.getItem('juanki_key');
+  if (saved) {
+    document.getElementById('api-key-input').value = saved;
+    apiKey = saved;
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('main-app').style.display = 'flex';
+    setWelcomePreview();
+  }
+});
+</script>
+</body>
+</html>
